@@ -74,6 +74,11 @@ flowchart LR
 
 ## Getting started
 
+> **Trained weights (`best.pt`) are not stored in the repository.** The quickest way to get them: [open the training notebook in Colab](https://colab.research.google.com/github/ChatushRaj/PCB-Defect-Detection/blob/main/notebooks/02_training_yolov5_colab.ipynb), choose **Runtime → Change runtime type → T4 GPU**, then **Runtime → Run all**. The original 50-epoch run took about 6 minutes on a T4, and the last cell downloads `runs-pcb.zip` with `weights/best.pt` inside.
+>
+> To train locally instead, use the commands below.
+
+
 ```bash
 git clone https://github.com/ChatushRaj/PCB-Defect-Detection.git
 cd PCB-Defect-Detection
