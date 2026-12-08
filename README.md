@@ -14,6 +14,10 @@
 
 ---
 
+## ▶ Demo video (26 s)
+
+[▶ Watch the 26-second demo](docs/demo.mp4)
+
 ## Overview
 
 Manual PCB inspection is slow and error-prone, and many defects are only a few pixels wide on a full-board image. This project fine-tunes **YOLOv5s** to detect and localise six common PCB defects, and includes the full pipeline from Pascal-VOC XML annotations to a trained detector.
