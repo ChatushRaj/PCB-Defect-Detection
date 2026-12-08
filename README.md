@@ -69,8 +69,8 @@ flowchart LR
 ```
 
 1. **Annotation conversion** — [`XmlToTxt-master/`](XmlToTxt-master) converts Pascal-VOC bounding boxes into normalised YOLO format using the class list in `classes.txt`.
-2. **Dataset layout** — [`scripts/prepare_dataset.py`](scripts/prepare_dataset.py) writes a seeded, class-stratified split into `images/{train,val}` and `labels/{train,val}` (the original exploratory version is in [`notebooks/01_data_preparation.ipynb`](notebooks/01_data_preparation.ipynb)).
-3. **Training & evaluation** — [`notebooks/02_training_yolov5_colab.ipynb`](notebooks/02_training_yolov5_colab.ipynb) clones YOLOv5, trains from `yolov5s.pt`, validates, and runs detection.
+2. **Dataset layout** — [`scripts/prepare_dataset.py`](scripts/prepare_dataset.py) writes a seeded, class-stratified split into `images/{train,val}` and `labels/{train,val}` — also runnable as [`notebooks/01_data_preparation.ipynb`](notebooks/01_data_preparation.ipynb).
+3. **Training & evaluation** — [`notebooks/02_training_yolov5_colab.ipynb`](notebooks/02_training_yolov5_colab.ipynb) runs on a fresh Colab GPU runtime: clones this repo, builds the dataset, trains from `yolov5s.pt`, validates and runs detection (no Google Drive setup needed).
 
 ## Getting started
 
@@ -112,8 +112,8 @@ PCB_DATASET/
 ```
 PCB-Defect-Detection/
 ├── notebooks/
-│   ├── 01_data_preparation.ipynb       XML → YOLO conversion and train/val split
-│   ├── 02_training_yolov5_colab.ipynb  Training, validation and detection (Colab, with outputs)
+│   ├── 01_data_preparation.ipynb       Builds dataset-pcb/ and checks the split (runs from a fresh clone)
+│   ├── 02_training_yolov5_colab.ipynb  Training, validation and detection on Colab (with the original run's output)
 │   └── dataset.yaml                    YOLOv5 dataset config (6 classes)
 ├── scripts/prepare_dataset.py          XML → YOLO conversion + reproducible train/val split
 ├── XmlToTxt-master/                    Pascal-VOC → YOLO converter
