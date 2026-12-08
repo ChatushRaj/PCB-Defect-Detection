@@ -38,17 +38,32 @@ Manual PCB inspection is slow and error-prone, and many defects are only a few p
 
 ## Results
 
-YOLOv5s (7.0 M parameters, 15.8 GFLOPs) · 416 px input · 50 epochs · batch 16 · validation set of 138 images / 583 labelled defects.
+Weights in [`weights/best.pt`](weights/best.pt): YOLOv5s (7.0 M parameters, 15.8 GFLOPs) · 416 px input · 50 epochs · batch 16 · trained on a Colab Tesla T4 in 5.5 minutes · validated on 138 images with 580 labelled defects ([per-epoch log](weights/results.csv)).
 
 | Class | Precision | Recall | mAP@0.5 | mAP@0.5:0.95 |
 |---|:---:|:---:|:---:|:---:|
-| missing_hole | 0.906 | 0.955 | **0.973** | 0.441 |
-| short | 0.818 | 0.812 | **0.840** | 0.351 |
-| mouse_bite | 0.447 | 0.573 | 0.418 | 0.138 |
-| open_circuit | 0.477 | 0.580 | 0.425 | 0.136 |
-| spur | 0.441 | 0.538 | 0.425 | 0.152 |
-| spurious_copper | 0.448 | 0.485 | 0.370 | 0.146 |
-| **All classes** | **0.589** | **0.657** | **0.575** | **0.228** |
+| missing_hole | 0.997 | 0.990 | **0.995** | 0.513 |
+| short | 0.820 | 0.745 | **0.787** | 0.311 |
+| mouse_bite | 0.524 | 0.519 | 0.468 | 0.160 |
+| spurious_copper | 0.491 | 0.412 | 0.402 | 0.142 |
+| spur | 0.449 | 0.452 | 0.321 | 0.109 |
+| open_circuit | 0.407 | 0.516 | 0.311 | 0.116 |
+| **All classes** | **0.615** | **0.606** | **0.547** | **0.225** |
+
+An earlier run with the same settings reached mAP@0.5 = 0.575; the difference comes from a different random train/validation split and normal run-to-run variation.
+
+<p align="center">
+  <img src="docs/images/predictions-val-batch.jpg" alt="YOLOv5 predictions on 16 validation boards: missing holes and shorts are boxed with confidence scores; most small defects are missed" width="820">
+  <br><sub>Predictions of <code>weights/best.pt</code> on validation boards. Missing holes and shorts are found with high confidence; thin defects such as spurs and mouse bites are mostly missed.</sub>
+</p>
+
+<details>
+<summary>Training curves and confusion matrix</summary>
+
+![Training and validation losses, precision, recall and mAP over 50 epochs](docs/images/training-curves.png)
+![Confusion matrix on the validation set](docs/images/confusion-matrix.png)
+
+</details>
 
 <p align="center">
   <img src="docs/images/full-board-annotated.jpg" alt="Full PCB image with three annotated short-circuit defects" width="820">
@@ -74,9 +89,9 @@ flowchart LR
 
 ## Getting started
 
-> **Trained weights (`best.pt`) are not stored in the repository.** The quickest way to get them: [open the training notebook in Colab](https://colab.research.google.com/github/ChatushRaj/PCB-Defect-Detection/blob/main/notebooks/02_training_yolov5_colab.ipynb), choose **Runtime → Change runtime type → T4 GPU**, then **Runtime → Run all**. The original 50-epoch run took about 6 minutes on a T4, and the last cell downloads `runs-pcb.zip` with `weights/best.pt` inside.
+> **Trained weights are included:** [`weights/best.pt`](weights/best.pt) (14 MB). To run detection straight away, clone the repo, install YOLOv5 (step 2 below) and use `--weights ../weights/best.pt`.
 >
-> To train locally instead, use the commands below.
+> To retrain, [open the training notebook in Colab](https://colab.research.google.com/github/ChatushRaj/PCB-Defect-Detection/blob/main/notebooks/02_training_yolov5_colab.ipynb), choose a T4 GPU runtime and **Runtime → Run all** (about 6 minutes of training), or use the commands below.
 
 
 ```bash
@@ -96,6 +111,9 @@ python train.py --img 416 --batch 16 --epochs 50 \
 # 3. Evaluate and detect
 python val.py    --weights runs/train/pcb/weights/best.pt --data ../notebooks/dataset.yaml
 python detect.py --weights runs/train/pcb/weights/best.pt --source path/to/pcb_image.jpg
+
+# Or skip training and use the included weights
+python detect.py --weights ../weights/best.pt --img 416 --source path/to/pcb_image.jpg
 ```
 
 > The standalone converter in [`XmlToTxt-master/`](XmlToTxt-master) produces identical labels if you prefer it:
@@ -120,6 +138,7 @@ PCB-Defect-Detection/
 │   ├── 01_data_preparation.ipynb       Builds dataset-pcb/ and checks the split (runs from a fresh clone)
 │   ├── 02_training_yolov5_colab.ipynb  Training, validation and detection on Colab (with the original run's output)
 │   └── dataset.yaml                    YOLOv5 dataset config (6 classes)
+├── weights/best.pt                     Trained YOLOv5s weights (+ per-epoch results.csv)
 ├── scripts/prepare_dataset.py          XML → YOLO conversion + reproducible train/val split
 ├── XmlToTxt-master/                    Pascal-VOC → YOLO converter
 ├── PCB_DATASET/                        Images and annotations

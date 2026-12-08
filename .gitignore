@@ -17,3 +17,6 @@ XmlToTxt-master/out/
 # OS
 .DS_Store
 Thumbs.db
+
+# Keep the published model weights
+!weights/best.pt
