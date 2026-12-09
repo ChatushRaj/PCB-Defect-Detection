@@ -14,9 +14,11 @@
 
 ---
 
-## ▶ Demo video (26 s)
+## ▶ Walkthrough video (52 s)
 
-[▶ Watch the 26-second demo](docs/demo.mp4)
+[![Inspection app walkthrough: sample boards, confidence threshold, uploading a new board](docs/images/walkthrough-poster.jpg)](docs/walkthrough.mp4)
+
+[Watch the walkthrough](docs/walkthrough.mp4): the inspection app finds shorts and missing holes on validation boards, shows how the confidence threshold changes what is reported, where the model struggles (thin spurs), and grades a newly uploaded board. Recorded from the running app with the included weights.
 
 ## Overview
 
@@ -87,6 +89,22 @@ flowchart LR
 2. **Dataset layout** — [`scripts/prepare_dataset.py`](scripts/prepare_dataset.py) writes a seeded, class-stratified split into `images/{train,val}` and `labels/{train,val}` — also runnable as [`notebooks/01_data_preparation.ipynb`](notebooks/01_data_preparation.ipynb).
 3. **Training & evaluation** — [`notebooks/02_training_yolov5_colab.ipynb`](notebooks/02_training_yolov5_colab.ipynb) runs on a fresh Colab GPU runtime: clones this repo, builds the dataset, trains from `yolov5s.pt`, validates and runs detection (no Google Drive setup needed).
 
+## Inspection app
+
+A small web app turns the detector into a tool: upload a board photo (or pick one of six validation boards), and every defect is boxed on the image, counted per class and listed with its confidence. Hovering a detection highlights its box, and a slider sets the confidence threshold.
+
+<p align="center"><img src="docs/images/inspection-app.png" alt="Inspection app showing five shorts boxed on a circuit board, with per-class counts and a detection list" width="860"></p>
+
+```bash
+git clone https://github.com/ChatushRaj/PCB-Defect-Detection.git
+cd PCB-Defect-Detection
+git clone https://github.com/ultralytics/yolov5            # YOLOv5 code (ignored by git)
+pip install -r yolov5/requirements.txt -r app/requirements.txt
+python app/server.py                                        # → http://localhost:8000
+```
+
+It runs on CPU (about 0.1–0.3 s per board). The API is plain JSON: `POST /api/detect` with an `image` file returns the boxes, classes and confidences; `GET /api/info` describes the model. Set `YOLOV5_DIR` or `PCB_WEIGHTS` to use other locations.
+
 ## Getting started
 
 > **Trained weights are included:** [`weights/best.pt`](weights/best.pt) (14 MB). To run detection straight away, clone the repo, install YOLOv5 (step 2 below) and use `--weights ../weights/best.pt`.
@@ -138,6 +156,10 @@ PCB-Defect-Detection/
 │   ├── 01_data_preparation.ipynb       Builds dataset-pcb/ and checks the split (runs from a fresh clone)
 │   ├── 02_training_yolov5_colab.ipynb  Training, validation and detection on Colab (with the original run's output)
 │   └── dataset.yaml                    YOLOv5 dataset config (6 classes)
+├── app/
+│   ├── server.py                       Flask API + inspection UI (python app/server.py)
+│   ├── static/index.html               Single-page inspection app
+│   └── samples/                        Six validation boards to try
 ├── weights/best.pt                     Trained YOLOv5s weights (+ per-epoch results.csv)
 ├── scripts/prepare_dataset.py          XML → YOLO conversion + reproducible train/val split
 ├── XmlToTxt-master/                    Pascal-VOC → YOLO converter
@@ -150,12 +172,12 @@ PCB-Defect-Detection/
 
 - [ ] Train at higher resolution (640–1024 px) or on tiled crops to recover small defects
 - [ ] Compare with YOLOv8 / YOLO11
-- [ ] Serve the model through a small FastAPI endpoint
+- [x] Serve the model through a web API and inspection app (`app/`)
 - [ ] Export to ONNX / TensorRT for edge inspection hardware
 
 ## Acknowledgements
 
-- [Ultralytics YOLOv5](https://github.com/ultralytics/yolov5)
+- [Ultralytics YOLOv5](https://github.com/ultralytics/yolov5) (the inspection app loads it from a local clone)
 - [XmlToTxt](https://github.com/isabek/XmlToTxt) by Isabek Tashiev — annotation converter
 - PCB defect dataset — Open Lab on Human-Robot Interaction, Peking University
 
